@@ -1,0 +1,491 @@
+import Qt.labs.folderlistmodel
+import Qt.labs.platform as Platform
+import QtCore
+import QtMultimedia
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Dialogs
+import QtQuick.Layouts
+
+import "component"
+
+ApplicationWindow {
+    id: applicationWindow
+
+    required property var logger
+    readonly property int pageMargin: 12
+    required property var splitter
+    property bool started: false
+    required property var startupManager
+    required property var volumeManager
+
+    font.pointSize: 12
+    height: 600
+    title: Qt.application.name
+    visible: !Qt.application.arguments.includes("--hide")
+    width: 800
+
+    Component.onCompleted: Qt.callLater(() => !visible && settings.source && settings.left && settings.right && startButton.click())
+    onClosing: close => {
+        close.accepted = false;
+        closeDialog.open();
+    }
+
+    MessageDialog {
+        id: errorDialog
+
+        buttons: MessageDialog.Ok
+        text: qsTr("Error")
+        title: applicationWindow.title
+    }
+
+    Connections {
+        function onFinished() {
+            startButton.enabled = true;
+        }
+
+        target: applicationWindow.splitter
+    }
+
+    Connections {
+        function onErrorString(msg) {
+            if (applicationWindow.visible) {
+                errorDialog.informativeText = msg;
+                errorDialog.open();
+            }
+        }
+
+        target: applicationWindow.logger
+    }
+
+    Settings {
+        id: settings
+
+        property alias language: languageComboBox.currentValue
+        property alias left: leftListView.currentValue
+        property alias left_latency_ms: leftLatencySpinBox.value
+        property alias loopback: loopbackBox.checked
+        property alias right: rightListView.currentValue
+        property alias right_latency_ms: rightLatencySpinBox.value
+        property alias source: sourceComboBox.currentValue
+        property alias volume: volumeComboBox.currentValue
+    }
+
+    Binding {
+        property: "leftDevice"
+        target: applicationWindow.volumeManager
+        value: settings.left
+    }
+
+    Binding {
+        property: "rightDevice"
+        target: applicationWindow.volumeManager
+        value: settings.right
+    }
+
+    ComboBox {
+        id: languageComboBox
+
+        implicitContentWidthPolicy: ComboBox.WidestText
+        model: ["en_US", ...Array.from({
+                length: i18n.count
+            }, (_, i) => i18n.get(i, "fileBaseName").replace(/^qml_/, ""))]
+
+        Component.onCompleted: Qt.uiLanguage = settings.language === "en_US" ? "" : settings.language || Qt.uiLanguage
+        onActivated: Qt.uiLanguage = currentText === "en_US" ? "" : currentText
+
+        anchors {
+            margins: applicationWindow.pageMargin
+            right: parent.right
+            top: parent.top
+        }
+
+        FolderListModel {
+            id: i18n
+
+            folder: Qt.resolvedUrl("i18n")
+            nameFilters: ["qml_*.qm"]
+            showDirs: false
+        }
+    }
+
+    Label {
+        id: languageLabel
+
+        text: qsTr("Language: ")
+
+        anchors {
+            right: languageComboBox.left
+            verticalCenter: languageComboBox.verticalCenter
+        }
+    }
+
+    FontLoader {
+        id: comicFont
+
+        source: "qrc:/asset/ComicNeue-Bold.ttf"
+    }
+
+    Row {
+        id: header
+
+        height: implicitHeight * scale
+        scale: Math.min(width / implicitWidth, applicationWindow.height / 8 / implicitHeight)
+        transformOrigin: Item.TopLeft
+
+        anchors {
+            left: parent.left
+            margins: applicationWindow.pageMargin
+            right: parent.right
+            top: parent.top
+        }
+
+        Image {
+            fillMode: Image.PreserveAspectFit
+            height: titleLabel.implicitHeight
+            source: "qrc:/asset/icon.svg"
+            width: height
+        }
+
+        Label {
+            id: titleLabel
+
+            font.bold: true
+            font.family: comicFont.name
+            text: applicationWindow.title
+        }
+    }
+
+    RowLayout {
+        id: boxesLayout
+
+        anchors {
+            margins: applicationWindow.pageMargin
+            right: parent.right
+            top: languageComboBox.bottom
+        }
+
+        CheckBox {
+            id: startupBox
+
+            checked: applicationWindow.startupManager.enabled
+            text: qsTr("Launch on startup")
+            visible: Qt.resolvedUrl(".").toString().startsWith("qrc:")
+
+            onToggled: applicationWindow.startupManager.enabled = checked
+        }
+
+        CheckBox {
+            id: loopbackBox
+
+            checked: false
+            enabled: startButton.enabled
+            text: qsTr("Loopback")
+
+            onToggled: settings.source = ""
+        }
+    }
+
+    MediaDevices {
+        id: mediaDevices
+
+        function onAudioDeviceChanged() {
+            if (applicationWindow.started && startButton.enabled && settings.source && settings.left && settings.right) {
+                if (errorDialog.visible)
+                    errorDialog.close();
+                startButton.click();
+            }
+        }
+
+        onAudioInputsChanged: Qt.callLater(onAudioDeviceChanged)
+        onAudioOutputsChanged: Qt.callLater(onAudioDeviceChanged)
+    }
+
+    ComboBox {
+        id: sourceComboBox
+
+        enabled: startButton.enabled
+        implicitContentWidthPolicy: ComboBox.WidestText
+        model: (loopbackBox.checked ? mediaDevices.audioOutputs : mediaDevices.audioInputs).map(device => device.description)
+
+        anchors {
+            margins: applicationWindow.pageMargin
+            right: parent.right
+            top: boxesLayout.bottom
+        }
+    }
+
+    Label {
+        id: sourceLabel
+
+        color: sourceComboBox.currentIndex >= 0 ? "green" : "red"
+        enabled: sourceComboBox.enabled
+        text: sourceComboBox.currentIndex >= 0 ? qsTr("Audio input source selected: ") : qsTr("Audio input source not selected: ")
+
+        anchors {
+            right: sourceComboBox.left
+            rightMargin: applicationWindow.pageMargin / 2
+            verticalCenter: sourceComboBox.verticalCenter
+        }
+    }
+
+    ComboBox {
+        id: volumeComboBox
+
+        enabled: volumeCheckBox.checked && startButton.enabled
+        implicitContentWidthPolicy: ComboBox.WidestText
+        model: mediaDevices.audioOutputs.map(device => device.description)
+
+        anchors {
+            margins: applicationWindow.pageMargin
+            right: parent.right
+            top: sourceComboBox.bottom
+        }
+    }
+
+    CheckBox {
+        id: volumeCheckBox
+
+        enabled: startButton.enabled
+        text: qsTr("Volume monitor")
+
+        Component.onCompleted: settings.volume && (checked = true)
+        onToggled: !checked && (settings.volume = "")
+
+        anchors {
+            right: volumeComboBox.left
+            rightMargin: applicationWindow.pageMargin / 2
+            verticalCenter: volumeComboBox.verticalCenter
+        }
+    }
+
+    LatencySpinBox {
+        id: rightLatencySpinBox
+
+        enabled: startButton.enabled
+        value: 0
+
+        anchors {
+            margins: applicationWindow.pageMargin
+            right: parent.right
+            top: volumeComboBox.bottom
+        }
+    }
+
+    Label {
+        id: rightLatencyLabel
+
+        enabled: rightLatencySpinBox.enabled
+        text: qsTr("Right channel latency(ms): ")
+
+        anchors {
+            right: rightLatencySpinBox.left
+            rightMargin: applicationWindow.pageMargin / 2
+            verticalCenter: rightLatencySpinBox.verticalCenter
+        }
+    }
+
+    LatencySpinBox {
+        id: leftLatencySpinBox
+
+        enabled: startButton.enabled
+        value: 0
+
+        anchors {
+            right: rightLatencyLabel.left
+            rightMargin: applicationWindow.pageMargin
+            verticalCenter: rightLatencyLabel.verticalCenter
+        }
+    }
+
+    Label {
+        id: leftLatencyLabel
+
+        enabled: leftLatencySpinBox.enabled
+        text: qsTr("Left channel latency(ms): ")
+
+        anchors {
+            right: leftLatencySpinBox.left
+            rightMargin: applicationWindow.pageMargin / 2
+            verticalCenter: leftLatencySpinBox.verticalCenter
+        }
+    }
+
+    RowLayout {
+        id: buttonsLayout
+
+        height: applicationWindow.height / 16
+        spacing: listsLayout.spacing
+        uniformCellSizes: true
+
+        anchors {
+            bottom: parent.bottom
+            horizontalCenter: listsLayout.horizontalCenter
+            margins: applicationWindow.pageMargin
+        }
+
+        Button {
+            id: startButton
+
+            Layout.fillHeight: true
+            Layout.preferredWidth: applicationWindow.width / 4
+            enabled: startButton.enabled
+            font.pixelSize: parent.height * 0.6
+            text: qsTr("Start")
+
+            onClicked: {
+                startButton.enabled = false;
+                applicationWindow.started = true;
+                applicationWindow.splitter.start();
+            }
+        }
+
+        Button {
+            id: stopButton
+
+            Layout.fillHeight: true
+            Layout.preferredWidth: applicationWindow.width / 4
+            enabled: !startButton.enabled
+            font.pixelSize: parent.height * 0.6
+            text: qsTr("Stop")
+
+            onClicked: {
+                applicationWindow.started = false;
+                applicationWindow.splitter.stop();
+            }
+        }
+    }
+
+    RowLayout {
+        id: slidersLayout
+
+        uniformCellSizes: true
+
+        anchors {
+            bottom: buttonsLayout.top
+            left: parent.left
+            margins: applicationWindow.pageMargin
+            right: parent.right
+        }
+
+        VolumeSlider {
+            channel: VolumeSlider.Left
+            volumeManager: applicationWindow.volumeManager
+        }
+
+        VolumeSlider {
+            channel: VolumeSlider.Right
+            volumeManager: applicationWindow.volumeManager
+        }
+    }
+
+    RowLayout {
+        id: listsLayout
+
+        uniformCellSizes: true
+
+        anchors {
+            bottom: slidersLayout.top
+            left: parent.left
+            margins: applicationWindow.pageMargin
+            right: parent.right
+            top: leftLatencySpinBox.bottom
+        }
+
+        AudioOutputsListView {
+            id: leftListView
+
+            enabled: startButton.enabled
+            headerText: qsTr("Select left channel device:")
+            mediaDevicesManager: mediaDevices
+        }
+
+        AudioOutputsListView {
+            id: rightListView
+
+            enabled: startButton.enabled
+            headerText: qsTr("Select right channel device:")
+            mediaDevicesManager: mediaDevices
+        }
+    }
+
+    Dialog {
+        id: closeDialog
+
+        anchors.centerIn: parent
+        modal: true
+        standardButtons: Dialog.Yes | Dialog.No
+        title: applicationWindow.title
+
+        contentItem: ColumnLayout {
+            Label {
+                text: qsTr("Are you sure you want to quit?")
+            }
+
+            CheckBox {
+                id: hideCheckBox
+
+                checked: true
+                text: qsTr("Hide to tray instead of exiting")
+            }
+        }
+
+        onClosed: result === Dialog.Accepted && (hideCheckBox.checked ? trayIcon.available ? applicationWindow.hide() : applicationWindow.showMinimized() : Qt.exit(0))
+    }
+
+    Platform.SystemTrayIcon {
+        id: trayIcon
+
+        icon.source: "qrc:/asset/icon.svg"
+        tooltip: applicationWindow.title
+        visible: true
+
+        menu: Platform.Menu {
+            Platform.MenuItem {
+                id: showWindow
+
+                text: qsTr("Show main window")
+
+                onTriggered: {
+                    applicationWindow.visibility === Window.Minimized ? applicationWindow.showNormal() : applicationWindow.visible || applicationWindow.show();
+                    applicationWindow.raise();
+                    applicationWindow.requestActivate();
+                }
+            }
+
+            Platform.MenuItem {
+                text: qsTr("Hide to tray")
+
+                onTriggered: trayIcon.available ? applicationWindow.hide() : applicationWindow.showMinimized()
+            }
+
+            Platform.MenuSeparator {
+            }
+
+            Platform.MenuItem {
+                enabled: startButton.enabled
+                text: startButton.text
+
+                onTriggered: startButton.click()
+            }
+
+            Platform.MenuItem {
+                enabled: stopButton.enabled
+                text: stopButton.text
+
+                onTriggered: stopButton.click()
+            }
+
+            Platform.MenuSeparator {
+            }
+
+            Platform.MenuItem {
+                text: qsTr("Quit %1").arg(applicationWindow.title)
+
+                onTriggered: Qt.exit(0)
+            }
+        }
+
+        onActivated: reason => reason != Platform.SystemTrayIcon.Context && showWindow.triggered()
+    }
+}

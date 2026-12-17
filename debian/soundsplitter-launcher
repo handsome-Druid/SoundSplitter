@@ -1,4 +1,0 @@
-#!/bin/sh
-set -eu
-
-exec /usr/bin/pw-jack /usr/lib/SoundSplitter/SoundSplitter.bin "$@"
