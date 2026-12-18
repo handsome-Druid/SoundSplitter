@@ -22,12 +22,10 @@ RowLayout {
 
         checkable: true
         checked: root.volumeManager[root.muteKey]
+        display: AbstractButton.IconOnly
         height: slider.height
+        icon.source: volumeButton.checked ? "qrc:/asset/volume-x.svg" : slider.value === 0 ? "qrc:/asset/volume.svg" : slider.value < 34 ? "qrc:/asset/volume-1.svg" : slider.value < 67 ? "qrc:/asset/volume-2.svg" : "qrc:/asset/volume-3.svg"
         width: height
-
-        contentItem: Image {
-            source: volumeButton.checked ? "qrc:/asset/volume-x.svg" : slider.value === 0 ? "qrc:/asset/volume.svg" : slider.value < 34 ? "qrc:/asset/volume-1.svg" : slider.value < 67 ? "qrc:/asset/volume-2.svg" : "qrc:/asset/volume-3.svg"
-        }
 
         onToggled: root.volumeManager[root.muteKey] = checked
     }

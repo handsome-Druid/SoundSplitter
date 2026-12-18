@@ -1,5 +1,4 @@
 import sys
-import threading
 from copy import copy
 from logging import (
     CRITICAL,
@@ -15,7 +14,6 @@ from logging import (
     getLogger,
 )
 from logging.handlers import RotatingFileHandler
-from types import TracebackType
 from typing import ClassVar, TextIO, override
 
 import av.logging
@@ -25,7 +23,6 @@ from PySide6.QtCore import (
     QObject,
     QStandardPaths,
     QtMsgType,
-    Signal,
     qInstallMessageHandler,
 )
 
@@ -38,7 +35,6 @@ class Logger(QObject):
         QtMsgType.QtCriticalMsg: ERROR,
         QtMsgType.QtFatalMsg: CRITICAL,
     }
-    errorString = Signal(str)
 
     class _Formatter(Formatter):
         @override
@@ -93,8 +89,8 @@ class Logger(QObject):
             )
         )
         if "--debug" in sys.argv:
-            sys.argv.remove("--debug")
             self._debug = True
+            sys.argv.remove("--debug")
             basicConfig(level=DEBUG, handlers=(stream_handler, rotating_file_handler))
             av.logging.set_level(level=av.logging.VERBOSE)
             getLogger(name="libav").setLevel(
@@ -113,27 +109,3 @@ class Logger(QObject):
             )
         )
         captureWarnings(capture=True)
-        sys.excepthook = self._sys_excepthook
-        threading.excepthook = self._threading_excepthook
-
-    def _category(self, watched: QObject) -> str:
-        parts: list[str] = []
-        parent: QObject | None = watched
-        while parent is not None:
-            parts.append(parent.objectName() or parent.metaObject().className())
-            parent: QObject | None = parent.parent()
-        return ".".join(reversed(parts))
-
-    def _sys_excepthook(
-        self,
-        *exc_info: *tuple[type[BaseException], BaseException, TracebackType | None],
-    ) -> None:
-        getLogger(name="sys").error(msg="", exc_info=exc_info)
-        self.errorString.emit(str(object=exc_info[1]))
-
-    def _threading_excepthook(self, args: threading.ExceptHookArgs) -> None:
-        assert args.exc_value is not None
-        getLogger(name="threading").error(
-            msg="", exc_info=(args.exc_type, args.exc_value, args.exc_traceback)
-        )
-        self.errorString.emit(str(object=args.exc_value))

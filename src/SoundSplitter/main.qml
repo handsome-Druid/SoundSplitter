@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import Qt.labs.folderlistmodel
 import Qt.labs.platform as Platform
 import QtCore
@@ -12,12 +13,14 @@ import "component"
 ApplicationWindow {
     id: applicationWindow
 
-    required property var logger
     readonly property int pageMargin: 12
     required property var splitter
     property bool started: false
     required property var startupManager
     required property var volumeManager
+
+    signal closeErrorDialogs
+    signal warning(string messageType, string description, string details)
 
     font.pointSize: 12
     height: 600
@@ -30,13 +33,14 @@ ApplicationWindow {
         close.accepted = false;
         closeDialog.open();
     }
-
-    MessageDialog {
-        id: errorDialog
-
-        buttons: MessageDialog.Ok
-        text: qsTr("Error")
-        title: applicationWindow.title
+    onWarning: (messageType, description, details) => {
+        if (visible) {
+            (errorDialog.createObject(applicationWindow, {
+                    text: messageType,
+                    informativeText: description,
+                    detailedText: details
+                }) as MessageDialog).open();
+        }
     }
 
     Connections {
@@ -47,15 +51,18 @@ ApplicationWindow {
         target: applicationWindow.splitter
     }
 
-    Connections {
-        function onErrorString(msg) {
-            if (applicationWindow.visible) {
-                errorDialog.informativeText = msg;
-                errorDialog.open();
-            }
-        }
+    Component {
+        id: errorDialog
 
-        target: applicationWindow.logger
+        MessageDialog {
+            buttons: MessageDialog.Ok
+            modality: Qt.ApplicationModal
+            title: applicationWindow.title
+
+            Component.onCompleted: applicationWindow.closeErrorDialogs.connect(reject)
+            onAccepted: destroy()
+            onRejected: destroy()
+        }
     }
 
     Settings {
@@ -112,7 +119,7 @@ ApplicationWindow {
     Label {
         id: languageLabel
 
-        text: qsTr("Language: ")
+        text: qsTr("Language:")
 
         anchors {
             right: languageComboBox.left
@@ -191,8 +198,7 @@ ApplicationWindow {
 
         function onAudioDeviceChanged() {
             if (applicationWindow.started && startButton.enabled && settings.source && settings.left && settings.right) {
-                if (errorDialog.visible)
-                    errorDialog.close();
+                applicationWindow.closeErrorDialogs();
                 startButton.click();
             }
         }
@@ -220,7 +226,7 @@ ApplicationWindow {
 
         color: sourceComboBox.currentIndex >= 0 ? "green" : "red"
         enabled: sourceComboBox.enabled
-        text: sourceComboBox.currentIndex >= 0 ? qsTr("Audio input source selected: ") : qsTr("Audio input source not selected: ")
+        text: sourceComboBox.currentIndex >= 0 ? qsTr("Audio input source selected:") : qsTr("Audio input source not selected:")
 
         anchors {
             right: sourceComboBox.left
@@ -276,7 +282,7 @@ ApplicationWindow {
         id: rightLatencyLabel
 
         enabled: rightLatencySpinBox.enabled
-        text: qsTr("Right channel latency(ms): ")
+        text: qsTr("Right channel latency(ms):")
 
         anchors {
             right: rightLatencySpinBox.left
@@ -302,7 +308,7 @@ ApplicationWindow {
         id: leftLatencyLabel
 
         enabled: leftLatencySpinBox.enabled
-        text: qsTr("Left channel latency(ms): ")
+        text: qsTr("Left channel latency(ms):")
 
         anchors {
             right: leftLatencySpinBox.left
@@ -315,7 +321,6 @@ ApplicationWindow {
         id: buttonsLayout
 
         height: applicationWindow.height / 16
-        spacing: listsLayout.spacing
         uniformCellSizes: true
 
         anchors {
@@ -328,10 +333,9 @@ ApplicationWindow {
             id: startButton
 
             Layout.fillHeight: true
-            Layout.preferredWidth: applicationWindow.width / 4
             enabled: startButton.enabled
-            font.pixelSize: parent.height * 0.6
-            text: qsTr("Start")
+            font.pixelSize: parent.height * 0.5
+            text: qsTr("Start Splitting")
 
             onClicked: {
                 startButton.enabled = false;
@@ -344,10 +348,9 @@ ApplicationWindow {
             id: stopButton
 
             Layout.fillHeight: true
-            Layout.preferredWidth: applicationWindow.width / 4
             enabled: !startButton.enabled
-            font.pixelSize: parent.height * 0.6
-            text: qsTr("Stop")
+            font.pixelSize: parent.height * 0.5
+            text: qsTr("Stop Splitting")
 
             onClicked: {
                 applicationWindow.started = false;

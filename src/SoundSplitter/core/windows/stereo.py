@@ -85,11 +85,17 @@ class Stereo(QObject):
             super().__init__(parent, objectName=objectName)
             self._mutex = QMutex()
             self._settings = QSettings(parent=self)
+            left_description: str = self._settings.value("left")
+            right_description: str = self._settings.value("right")
+            if left_description == right_description:
+                raise RuntimeError(
+                    self.tr("Left and right channel outputs cannot use the same device")
+                )
             for device in QMediaDevices.audioOutputs():
                 description: str = device.description()
-                if description == self._settings.value("left"):
+                if description == left_description:
                     self._left_device: QAudioDevice = device
-                elif description == self._settings.value("right"):
+                elif description == right_description:
                     self._right_device: QAudioDevice = device
                 if all(
                     hasattr(self, name) for name in ("_left_device", "_right_device")
@@ -112,11 +118,7 @@ class Stereo(QObject):
                     if device.description() == self._settings.value("source")
                 )
             except StopIteration as e:
-                raise RuntimeError(self.tr("No audio input source selected")) from e
-            if self._left_device == self._right_device:
-                raise RuntimeError(
-                    self.tr("Left and right channel outputs cannot use the same device")
-                )
+                raise RuntimeError(self.tr("Could not find the source device")) from e
             self._source_fmt: Stereo._Format = self._handler(
                 self._source_device.preferredFormat()
             )
