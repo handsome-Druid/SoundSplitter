@@ -4,7 +4,7 @@ uv run nuitka `
     --python-flag=-OO `
     --output-dir=build `
     --enable-plugin=pyside6 `
-    --include-qt-plugins=qml,multimedia `
+    "--include-qt-plugins=qml,multimedia" `
     --lto=yes `
     --windows-console-mode=hide `
     --include-windows-runtime-dlls=no `
@@ -30,3 +30,4 @@ uv run nuitka `
     --noinclude-dlls=*qt6texttospeech*.dll `
     --noinclude-dlls=*opengl32sw.dll `
     src\soundsplitter
+bun -e "import { rcedit } from 'rcedit@latest'; await rcedit('build\\soundsplitter.dist\\soundsplitter.exe', { icon: 'assets/icon.ico' })"
