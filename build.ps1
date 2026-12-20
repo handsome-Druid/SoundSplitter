@@ -29,5 +29,7 @@ uv run nuitka `
     --noinclude-dlls=*qt6scxml*.dll `
     --noinclude-dlls=*qt6texttospeech*.dll `
     --noinclude-dlls=*opengl32sw.dll `
+    --noinclude-dlls=*qt6test.dll `
     src\soundsplitter
+
 bun -e "import { rcedit } from 'rcedit@latest'; await rcedit('build\\soundsplitter.dist\\soundsplitter.exe', { icon: 'assets/icon.ico' })"
