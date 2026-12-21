@@ -8,11 +8,12 @@ import QtQuick.Controls
 import QtQuick.Dialogs
 import QtQuick.Layouts
 
-import "component"
+import "components"
 
 ApplicationWindow {
     id: applicationWindow
 
+    required property bool compiled
     readonly property int pageMargin: 12
     required property var splitter
     property bool started: false
@@ -33,7 +34,7 @@ ApplicationWindow {
         close.accepted = false;
         closeDialog.open();
     }
-    onWarning: (messageType, description, details) => {
+    onWarning: function (messageType: string, description: string, details: string): void {
         if (visible) {
             (errorDialog.createObject(applicationWindow, {
                     text: messageType,
@@ -130,7 +131,7 @@ ApplicationWindow {
     FontLoader {
         id: comicFont
 
-        source: "qrc:/asset/ComicNeue-Bold.ttf"
+        source: "assets/ComicNeue-Bold.ttf"
     }
 
     Row {
@@ -150,7 +151,7 @@ ApplicationWindow {
         Image {
             fillMode: Image.PreserveAspectFit
             height: titleLabel.implicitHeight
-            source: "qrc:/asset/icon.svg"
+            source: "assets/icon.svg"
             width: height
         }
 
@@ -177,7 +178,7 @@ ApplicationWindow {
 
             checked: applicationWindow.startupManager.enabled
             text: qsTr("Launch on startup")
-            visible: Qt.resolvedUrl(".").toString().startsWith("qrc:")
+            visible: applicationWindow.compiled
 
             onToggled: applicationWindow.startupManager.enabled = checked
         }
@@ -333,7 +334,6 @@ ApplicationWindow {
             id: startButton
 
             Layout.fillHeight: true
-            enabled: startButton.enabled
             font.pixelSize: parent.height * 0.5
             text: qsTr("Start Splitting")
 
@@ -439,7 +439,7 @@ ApplicationWindow {
     Platform.SystemTrayIcon {
         id: trayIcon
 
-        icon.source: "qrc:/asset/icon.svg"
+        icon.source: Qt.resolvedUrl("assets/icon.svg")
         tooltip: applicationWindow.title
         visible: true
 

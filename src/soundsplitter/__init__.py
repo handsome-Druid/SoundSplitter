@@ -1,16 +1,13 @@
 from os import environ
 from sys import argv, exit
 from typing import NoReturn, cast
-lazy from pathlib import Path
 
-from PySide6.QtCore import QObject, SignalInstance
+from PySide6.QtCore import QDir, QFileInfo, QObject, SignalInstance
 from PySide6.QtGui import QGuiApplication, QIcon
 from PySide6.QtQml import QQmlApplicationEngine, QQmlError
 from PySide6.QtQuickControls2 import QQuickStyle
 
-from soundsplitter.service import Logger, Splitter, StartupManager, VolumeManager
-
-from . import resources_rc as resources_rc
+from soundsplitter.service import *
 
 
 def main() -> NoReturn:
@@ -18,22 +15,20 @@ def main() -> NoReturn:
     Logger(parent=app)
     app.setOrganizationName("SoundSplitter")
     app.setApplicationName(app.organizationName())
-    app.setWindowIcon(QIcon(":/asset/icon.svg"))
+    root_dir: QDir = QFileInfo(__file__).dir()
+    app.setWindowIcon(QIcon(root_dir.filePath("qml/assets/icon.svg")))
     environ["QT_QUICK_CONTROLS_MATERIAL_VARIANT"] = "Dense"
     QQuickStyle.setStyle("Material")
     engine = QQmlApplicationEngine(parent=app)
     engine.setInitialProperties(
         {
+            "compiled": "__compiled__" in globals(),
             "splitter": Splitter(parent=app),
             "startupManager": StartupManager(parent=app),
             "volumeManager": VolumeManager(parent=app),
         }
     )
-    engine.load(
-        ":/main.qml"
-        if "__compiled__" in globals()
-        else Path(__file__).parent / "main.qml"
-    )
+    engine.load(root_dir.filePath("qml/main.qml"))
     root_objects: list[QObject] = engine.rootObjects()
     if not root_objects:
         exit(-1)

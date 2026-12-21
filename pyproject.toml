@@ -24,8 +24,12 @@ requires = ["uv_build>=0.13.13,<0.14.0"]
 build-backend = "uv_build"
 
 [dependency-groups]
-dev = [
-    "nuitka>=4.4.4",
-    "ordered-set>=4.1.0",
-    "pip>=26.3.1",
-]
+dev = ["nuitka>=4.4.4", "ordered-set>=4.1.0", "pip>=26.3.1"]
+
+[tool.pyside6.deploy]
+title = "SoundSplitter"
+input_file = "src/soundsplitter"
+exec_directory = "dist"
+icon = "assets/icon.ico"
+mode = "standalone"
+extra_args = "--python-flag=-m --python-flag=-OO --lto=yes --windows-console-mode=hide --windows-create-installer --windows-installer-shortcuts=desktop,start-menu --noinclude-data-files=*.ts --product-name=SoundSplitter --company-name=SoundSplitter --product-version=3.0.0 --windows-installer-output=../../dist/soundsplitter-setup.exe --windows-installer-mode=machine --include-package=av"
