@@ -37,7 +37,7 @@ qml_files = src\soundsplitter\qml\components\AudioOutputsListView.qml,src\sounds
 excluded_qml_plugins = QtCharts,QtSensors,QtWebEngine
 
 # qt modules used. comma separated
-modules = Core,DBus,Gui,Multimedia,Qml,Quick,QuickControls2
+modules = Core,DBus,Gui,Multimedia,Network,OpenGL,Qml,QmlMeta,QmlModels,QmlWorkerScript,Quick,QuickControls2,QuickTemplates2,Widgets
 
 # qt plugins used by the application. only relevant for desktop deployment
 # for qt plugins used in android application see [android][plugins]
@@ -104,7 +104,7 @@ macos.permissions =
 mode = standalone
 
 # specify any extra nuitka arguments
-extra_args = --python-flag=-m --python-flag=-OO --lto=yes --windows-console-mode=hide --windows-create-installer --windows-installer-shortcuts=desktop,start-menu --noinclude-data-files=*.ts --product-name=SoundSplitter --company-name=SoundSplitter --product-version=3.0.0 --windows-installer-output=../../dist/soundsplitter-setup.exe --windows-installer-mode=machine --include-package=av
+extra_args = --python-flag=-m --python-flag=-OO --lto=yes --windows-console-mode=hide --windows-create-installer --windows-installer-shortcuts=desktop,start-menu --noinclude-data-files=*.ts --product-name=SoundSplitter --company-name=SoundSplitter --product-version=3.0.0 --windows-installer-output=../../dist/soundsplitter-setup.exe --windows-installer-mode=machine --include-package=av --include-windows-runtime-dlls=no
 
 [buildozer]
 

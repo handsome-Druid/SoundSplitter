@@ -1,3 +1,4 @@
+from .daemon import Daemon as Daemon
 from .logger import Logger as Logger
 from .splitter import Splitter as Splitter
 from .startup_manager import StartupManager as StartupManager

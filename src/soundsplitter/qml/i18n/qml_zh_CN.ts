@@ -105,7 +105,7 @@
     </message>
     <message>
         <location filename="../main.qml" line="223"/>
-        <source>Audio input source not selected:</source>
+        <source>No Audio input source selected:</source>
         <translation>未选择音频输入源：</translation>
     </message>
     <message>

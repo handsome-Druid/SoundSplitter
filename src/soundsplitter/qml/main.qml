@@ -14,6 +14,7 @@ ApplicationWindow {
     id: applicationWindow
 
     required property bool compiled
+    required property var daemon
     readonly property int pageMargin: 12
     required property var splitter
     property bool started: false
@@ -45,11 +46,25 @@ ApplicationWindow {
     }
 
     Connections {
-        function onFinished() {
+        function onRequestShow(): void {
+            showWindow.triggered();
+        }
+
+        target: applicationWindow.daemon
+    }
+
+    Connections {
+        function onFinished(): void {
             startButton.enabled = true;
         }
 
         target: applicationWindow.splitter
+    }
+
+    Connections {
+        function onAboutToQuit(): void {
+            stopButton.enabled && stopButton.click();
+        }
     }
 
     Component {
@@ -197,7 +212,7 @@ ApplicationWindow {
     MediaDevices {
         id: mediaDevices
 
-        function onAudioDeviceChanged() {
+        function onAudioDeviceChanged(): void {
             if (applicationWindow.started && startButton.enabled && settings.source && settings.left && settings.right) {
                 applicationWindow.closeErrorDialogs();
                 startButton.click();
@@ -227,7 +242,7 @@ ApplicationWindow {
 
         color: sourceComboBox.currentIndex >= 0 ? "green" : "red"
         enabled: sourceComboBox.enabled
-        text: sourceComboBox.currentIndex >= 0 ? qsTr("Audio input source selected:") : qsTr("Audio input source not selected:")
+        text: sourceComboBox.currentIndex >= 0 ? qsTr("Audio input source selected:") : qsTr("No Audio input source selected:")
 
         anchors {
             right: sourceComboBox.left
