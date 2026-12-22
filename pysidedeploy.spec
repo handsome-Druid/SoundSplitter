@@ -104,7 +104,7 @@ macos.permissions =
 mode = standalone
 
 # specify any extra nuitka arguments
-extra_args = --python-flag=-m --python-flag=-OO --lto=yes --windows-console-mode=hide --windows-create-installer --windows-installer-shortcuts=desktop,start-menu --noinclude-data-files=*.ts --product-name=SoundSplitter --company-name=SoundSplitter --product-version=3.0.0.1 --windows-installer-output=../../dist/soundsplitter-setup.exe --windows-installer-mode=machine --include-package=av --include-windows-runtime-dlls=no
+extra_args = --python-flag=-m --python-flag=-OO --lto=yes --windows-console-mode=hide --windows-create-installer --windows-installer-shortcuts=desktop,start-menu --noinclude-data-files=*.ts --product-name=SoundSplitter --company-name=SoundSplitter --product-version=3.0.0.1 --windows-installer-output=../../dist/soundsplitter-setup.exe --windows-installer-mode=machine --include-package=av --include-windows-runtime-dlls=no --windows-installer-license-file=LICENSE
 
 [buildozer]
 

@@ -42,6 +42,7 @@ class Daemon(QObject):
                     f"Failed to create state directory {state_dir.absolutePath()!r}."
                 ),
             )
+            exit(1)
         self._lock_file = QLockFile(state_dir.filePath(f"{application_name}.lock"))
         self._lock_file.setStaleLockTime(0)
         if self._lock_file.tryLock(1000):
@@ -50,7 +51,7 @@ class Daemon(QObject):
                 QMessageBox.critical(None, application_name, self._server.errorString())
                 exit(1)
             self._server.newConnection.connect(self._on_new_connection)
-            _logger.debug(
+            _logger.info(
                 msg=self.tr(
                     f"Daemon started on {application_name!r}, listening for connections."
                 )
@@ -77,17 +78,21 @@ class Daemon(QObject):
 
     @Slot()
     def _on_new_connection(self) -> None:
-        while self._server.hasPendingConnections():
-            socket: QLocalSocket = self._server.nextPendingConnection()
-            socket.readyRead.connect(lambda socket=socket: self._on_ready_read(socket))
+        socket: QLocalSocket = self._server.nextPendingConnection()
+        socket.readyRead.connect(lambda socket=socket: self._on_ready_read(socket))
+        socket.disconnected.connect(socket.deleteLater)
 
     def _on_ready_read(self, socket: QLocalSocket) -> None:
-        match bytes(socket.readAll().data()):
+        if socket.bytesAvailable() < 4:
+            return
+        match bytes(socket.read(4).data()):
             case b"EXIT":
                 if QThread.currentThread().loopLevel() == 0:
-                    exit(0)
+                    exit()
                 app: QCoreApplication | None = QCoreApplication.instance()
                 assert app is not None
-                app.exit(retcode=0)
+                app.exit()
             case b"SHOW":
                 self.requestShow.emit()
+            case _:
+                ...

@@ -65,6 +65,8 @@ ApplicationWindow {
         function onAboutToQuit(): void {
             stopButton.enabled && stopButton.click();
         }
+
+        target: Qt.application
     }
 
     Component {
