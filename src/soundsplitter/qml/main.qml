@@ -64,6 +64,7 @@ ApplicationWindow {
     Connections {
         function onAboutToQuit(): void {
             stopButton.enabled && stopButton.click();
+            applicationWindow.volumeManager.stop();
         }
 
         target: Qt.application
@@ -203,8 +204,7 @@ ApplicationWindow {
         CheckBox {
             id: loopbackBox
 
-            checked: false
-            enabled: startButton.enabled
+            enabled: Qt.platform.os == "windows" && startButton.enabled
             text: qsTr("Loopback")
 
             onToggled: settings.source = ""
@@ -228,7 +228,7 @@ ApplicationWindow {
     ComboBox {
         id: sourceComboBox
 
-        enabled: startButton.enabled
+        enabled: Qt.platform.os == "windows" && startButton.enabled
         implicitContentWidthPolicy: ComboBox.WidestText
         model: (loopbackBox.checked ? mediaDevices.audioOutputs : mediaDevices.audioInputs).map(device => device.description)
 

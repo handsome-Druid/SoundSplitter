@@ -1,4 +1,5 @@
 import sys
+import threading
 from copy import copy
 from logging import (
     CRITICAL,
@@ -14,6 +15,7 @@ from logging import (
     getLogger,
 )
 from logging.handlers import RotatingFileHandler
+from types import TracebackType
 from typing import ClassVar, TextIO, override
 
 import av.logging
@@ -109,3 +111,18 @@ class Logger(QObject):
             )
         )
         captureWarnings(capture=True)
+        sys.excepthook = self._sys_excepthook
+        threading.excepthook = self._threading_excepthook
+
+    @staticmethod
+    def _sys_excepthook(
+        *exc_info: *tuple[type[BaseException], BaseException, TracebackType | None],
+    ) -> None:
+        getLogger(name="sys").error(msg="", exc_info=exc_info)
+
+    @staticmethod
+    def _threading_excepthook(args: threading.ExceptHookArgs) -> None:
+        assert args.exc_value is not None
+        getLogger(name="threading").error(
+            msg="", exc_info=(args.exc_type, args.exc_value, args.exc_traceback)
+        )

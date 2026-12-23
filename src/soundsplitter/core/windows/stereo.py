@@ -118,7 +118,7 @@ class Stereo(QObject):
                     if device.description() == self._settings.value("source")
                 )
             except StopIteration as e:
-                raise RuntimeError(self.tr("Could not find the source device")) from e
+                raise RuntimeError(self.tr("No audio input source selected")) from e
             self._source_fmt: Stereo._Format = self._handler(
                 self._source_device.preferredFormat()
             )

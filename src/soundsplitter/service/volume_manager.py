@@ -1,6 +1,6 @@
 from typing import override
 
-from PySide6.QtCore import Property, QObject, Signal
+from PySide6.QtCore import Property, QObject, Signal, Slot
 
 from soundsplitter.core import VolumeController
 
@@ -84,3 +84,10 @@ class VolumeManager(QObject):
     def rightMute(self, value: bool):
         self._right_controller.mute = value
         self._rightMute.emit()
+
+    @Slot()
+    def stop(self, /) -> None:
+        try:
+            self._left_controller.stop()
+        finally:
+            self._right_controller.stop()
