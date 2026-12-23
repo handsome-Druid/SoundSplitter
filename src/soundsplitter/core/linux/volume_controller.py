@@ -1,9 +1,12 @@
+from logging import getLogger
 from math import ceil
 from select import POLLIN, POLLOUT, poll
 from typing import Protocol, cast, override
 
 from pulsectl import Pulse, PulseVolumeInfo
 from PySide6.QtCore import QObject, QSocketNotifier, QTimer, Signal, Slot
+
+_logger = getLogger(name=__name__)
 
 
 class VolumeController(QObject):
@@ -133,8 +136,24 @@ class VolumeController(QObject):
                 self._mute,
             )
             if endpoint is None:
+                if self._sink is not None:
+                    _logger.warning(
+                        self.tr("Volume control device %r is no longer active."),
+                        self._device,
+                    )
+                else:
+                    _logger.warning(
+                        self.tr("Volume control device %r not found."),
+                        self._device,
+                    )
                 self.stop()
             else:
+                if self._sink is None:
+                    _logger.info(
+                        self.tr("Volume controller bound to device %r (sink=%r)."),
+                        self._device,
+                        endpoint.name,
+                    )
                 self._sink = endpoint
                 self._volume_percent = max(endpoint.volume.values, default=0.0) * 100
                 self._mute = bool(endpoint.mute)

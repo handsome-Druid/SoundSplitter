@@ -1,5 +1,6 @@
 from configparser import ConfigParser
 from io import StringIO
+from logging import getLogger
 from typing import override
 
 from PySide6.QtCore import (
@@ -13,6 +14,8 @@ from PySide6.QtCore import (
     QStandardPaths,
     Signal,
 )
+
+_logger = getLogger(name=__name__)
 
 
 class StartupManager(QObject):
@@ -55,6 +58,10 @@ class StartupManager(QObject):
             or settings.sections() != ["Desktop Entry"]
             or dict(settings["Desktop Entry"]) != self._desktop_entry
         ):
+            _logger.info(
+                self.tr("Updating outdated startup entry %r."),
+                self._startup_file.fileName(),
+            )
             self.enabled = True  # ty: ignore[invalid-assignment]
 
     @Property(bool, notify=_notify)
@@ -79,7 +86,12 @@ class StartupManager(QObject):
                 raise OSError(error)
             if not file.commit():
                 raise OSError(file.errorString())
+            _logger.info(
+                self.tr("Enabled launch on startup (%r)."),
+                self._startup_file.fileName(),
+            )
         else:
             if self._startup_file.exists() and not self._startup_file.remove():
                 raise OSError(self._startup_file.errorString())
+            _logger.info(msg=self.tr("Disabled launch on startup."))
         self._notify.emit()

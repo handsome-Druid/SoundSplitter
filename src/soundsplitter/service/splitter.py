@@ -61,6 +61,18 @@ class Splitter(QObject):
                     self._volume.finished.connect(self.stop)
                 )
                 self._volume.start()
+            _logger.info(
+                self.tr(
+                    "Splitting started (source=%r, left=%r, right=%r, volume=%r, "
+                    "left_latency_ms=%s, right_latency_ms=%s)."
+                ),
+                self._settings.value("source"),
+                self._settings.value("left"),
+                self._settings.value("right"),
+                self._settings.value("volume"),
+                self._settings.value("left_latency_ms"),
+                self._settings.value("right_latency_ms"),
+            )
         except BaseException:
             self.stop()
             raise
@@ -103,6 +115,7 @@ class Splitter(QObject):
         finally:
             self._mutex.unlock()
             if is_running:
+                _logger.info(msg=self.tr("Splitting stopped."))
                 self.finished.emit()
 
     class _Thread(QThread):

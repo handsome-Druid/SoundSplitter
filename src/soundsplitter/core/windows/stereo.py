@@ -256,6 +256,18 @@ class Stereo(QObject):
                     )
                 )
             graph.configure()
+            _logger.info(
+                self.tr(
+                    "Stereo configured: source=%s, left=%s, right=%s, "
+                    "output_buffer_time_ms=%d, targets=(%d, %d)."
+                ),
+                self._source_fmt,
+                self._left_fmt,
+                self._right_fmt,
+                self._output_buffer_time_ms,
+                self._left_target,
+                self._right_target,
+            )
         except BaseException:
             self.stop()
             raise
@@ -388,6 +400,11 @@ class Stereo(QObject):
             self._source_stream.start_stream()
             self._left_capacity: int = self._left_stream.get_write_available()
             self._right_capacity: int = self._right_stream.get_write_available()
+            _logger.info(
+                self.tr("Stereo streams started: capacities=(%d, %d)."),
+                self._left_capacity,
+                self._right_capacity,
+            )
         except BaseException:
             self.stop()
             raise

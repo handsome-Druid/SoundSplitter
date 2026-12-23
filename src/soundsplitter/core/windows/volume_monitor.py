@@ -1,3 +1,4 @@
+from logging import getLogger
 from typing import Literal, Self, override
 
 from pycaw.callbacks import AudioEndpointVolumeCallback
@@ -5,6 +6,8 @@ from pycaw.constants import DEVICE_STATE, EDataFlow
 from pycaw.utils import AudioDevice, AudioUtilities
 from PySide6.QtCore import QMutex, QObject, QSettings, Qt, Signal, SignalInstance, Slot
 from PySide6.QtMultimedia import QMediaDevices
+
+_logger = getLogger(name=__name__)
 
 
 class VolumeMonitor(QObject):
@@ -33,7 +36,9 @@ class VolumeMonitor(QObject):
         gain: float | Literal[False],
     ) -> None:
         try:
-            self._volume.emit(0.0 if gain is None else gain)
+            applied: float = 0.0 if gain is False or gain is None else gain
+            _logger.debug("VolumeMonitor gain updated: %.4f.", applied)
+            self._volume.emit(applied)
         except BaseException:
             self.stop()
             raise
@@ -91,6 +96,9 @@ class VolumeMonitor(QObject):
                 0.0
                 if self._device.EndpointVolume.GetMute()
                 else float(self._device.EndpointVolume.GetMasterVolumeLevelScalar())
+            )
+            _logger.info(
+                self.tr("Volume monitor started (initial gain=%.4f)."), gain
             )
             self._volume.emit(gain)
         except BaseException:

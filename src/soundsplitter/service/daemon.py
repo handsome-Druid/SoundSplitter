@@ -35,43 +35,47 @@ class Daemon(QObject):
             )
         )
         if not state_dir.mkpath("."):
-            QMessageBox.critical(
-                None,
-                application_name,
-                self.tr(
-                    f"Failed to create state directory {state_dir.absolutePath()!r}."
-                ),
+            message: str = self.tr("Failed to create state directory {!r}.").format(
+                state_dir.absolutePath()
             )
+            _logger.critical(msg=message)
+            QMessageBox.critical(None, application_name, message)
             exit(1)
         self._lock_file = QLockFile(state_dir.filePath(f"{application_name}.lock"))
         self._lock_file.setStaleLockTime(0)
         if self._lock_file.tryLock(1000):
             self._server = QLocalServer(parent=self)
             if not self._server.listen(application_name):
-                QMessageBox.critical(None, application_name, self._server.errorString())
+                error: str = self._server.errorString()
+                _logger.critical(msg=error)
+                QMessageBox.critical(None, application_name, error)
                 exit(1)
             self._server.newConnection.connect(self._on_new_connection)
             _logger.info(
                 msg=self.tr(
-                    f"Daemon started on {application_name!r}, listening for connections."
-                )
+                    "Daemon started on {!r}, listening for connections."
+                ).format(application_name)
             )
             return
         socket = QLocalSocket(parent=self)
         socket.connectToServer(application_name)
         if not socket.waitForConnected(msecs=1000):
-            QMessageBox.critical(None, application_name, socket.errorString())
+            error = socket.errorString()
+            _logger.critical(msg=error)
+            QMessageBox.critical(None, application_name, error)
             exit(1)
         try:
             socket.write(b"SHOW")
             if not socket.waitForBytesWritten(msecs=1000):
-                QMessageBox.critical(None, app.applicationName(), socket.errorString())
+                error = socket.errorString()
+                _logger.critical(msg=error)
+                QMessageBox.critical(None, app.applicationName(), error)
             else:
-                QMessageBox.warning(
-                    None,
-                    application_name,
-                    self.tr("Another instance of this application is already running."),
+                message = self.tr(
+                    "Another instance of this application is already running."
                 )
+                _logger.info(msg=message)
+                QMessageBox.warning(None, application_name, message)
         finally:
             socket.disconnectFromServer()
             exit(1)
@@ -87,12 +91,16 @@ class Daemon(QObject):
             return
         match bytes(socket.read(4).data()):
             case b"EXIT":
+                _logger.info(msg=self.tr("Daemon exiting on request."))
                 if QThread.currentThread().loopLevel() == 0:
                     exit()
                 app: QCoreApplication | None = QCoreApplication.instance()
                 assert app is not None
                 app.exit()
             case b"SHOW":
+                _logger.info(msg=self.tr("Daemon requesting main window to show."))
                 self.requestShow.emit()
-            case _:
-                ...
+            case command:
+                _logger.warning(
+                    self.tr("Daemon received unknown command: %r."), command
+                )

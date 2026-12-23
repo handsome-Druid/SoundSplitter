@@ -1,3 +1,4 @@
+from logging import getLogger
 from math import ceil
 from select import POLLIN, POLLOUT, poll
 from typing import Literal, Self
@@ -16,6 +17,8 @@ from PySide6.QtCore import (
 )
 from PySide6.QtMultimedia import QAudioDevice, QMediaDevices
 
+_logger = getLogger(name=__name__)
+
 
 class VolumeMonitor(QObject):
     finished = Signal()
@@ -31,7 +34,9 @@ class VolumeMonitor(QObject):
         try:
             if self._pulse is None:
                 return
-            self._volume.emit(0.0 if gain is False or gain is None else gain)
+            applied: float = 0.0 if gain is False or gain is None else gain
+            _logger.debug("VolumeMonitor gain updated: %.4f.", applied)
+            self._volume.emit(applied)
         except BaseException:
             self.stop()
             raise
@@ -170,6 +175,9 @@ class VolumeMonitor(QObject):
                 self._mutex.unlock()
                 raise
             gain: float = 0.0 if mute else volume
+            _logger.info(
+                self.tr("Volume monitor started (initial gain=%.4f)."), gain
+            )
             self._volume.emit(gain)
         except BaseException:
             self.stop()

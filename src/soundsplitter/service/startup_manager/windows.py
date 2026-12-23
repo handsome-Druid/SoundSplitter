@@ -1,7 +1,10 @@
+from logging import getLogger
 from sys import argv
 from typing import override
 
 from PySide6.QtCore import Property, QCoreApplication, QObject, QSettings, Signal
+
+_logger = getLogger(name=__name__)
 
 
 class StartupManager(QObject):
@@ -24,6 +27,9 @@ class StartupManager(QObject):
             and self._settings.value(app.applicationName()) != self._startup_command
         ):
             self._settings.setValue(app.applicationName(), self._startup_command)
+            _logger.info(
+                self.tr("Updated startup command to %r."), self._startup_command
+            )
 
     @Property(bool, notify=_notify)
     def enabled(self) -> bool:
@@ -37,6 +43,10 @@ class StartupManager(QObject):
         assert app is not None
         if value:
             self._settings.setValue(app.applicationName(), self._startup_command)
+            _logger.info(
+                self.tr("Enabled launch on startup (%r)."), self._startup_command
+            )
         else:
             self._settings.remove(app.applicationName())
+            _logger.info(msg=self.tr("Disabled launch on startup."))
         self._notify.emit()

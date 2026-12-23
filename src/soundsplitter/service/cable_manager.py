@@ -1,4 +1,5 @@
 from json import dumps
+from logging import getLogger
 from os import environ
 from typing import override
 
@@ -12,6 +13,8 @@ from PySide6.QtCore import (
     Slot,
 )
 from PySide6.QtMultimedia import QMediaDevices
+
+_logger = getLogger(name=__name__)
 
 
 class CableManager(QObject):
@@ -104,6 +107,11 @@ class CableManager(QObject):
             settings = QSettings()
             settings.setValue("loopback", True)
             settings.setValue("source", self._NAME)
+            _logger.info(
+                self.tr("Virtual cable %r created (pid=%d)."),
+                self._NAME,
+                self._process.processId(),
+            )
         except BaseException:
             self.stop()
             raise
@@ -121,4 +129,12 @@ class CableManager(QObject):
             and self._process.state() != QProcess.ProcessState.NotRunning
         ):
             self._process.kill()
-            self._process.waitForFinished(msecs=1000)
+            if self._process.waitForFinished(msecs=1000):
+                _logger.info(self.tr("Virtual cable %r stopped."), self._NAME)
+            else:
+                _logger.warning(
+                    self.tr(
+                        "Timed out waiting for virtual cable %r process to exit."
+                    ),
+                    self._NAME,
+                )

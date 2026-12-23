@@ -117,7 +117,6 @@ ApplicationWindow {
                 length: i18n.count
             }, (_, i) => i18n.get(i, "fileBaseName").replace(/^qml_/, ""))]
 
-        Component.onCompleted: Qt.uiLanguage = settings.language === "en_US" ? "" : settings.language || Qt.uiLanguage
         onActivated: Qt.uiLanguage = currentText === "en_US" ? "" : currentText
 
         anchors {
