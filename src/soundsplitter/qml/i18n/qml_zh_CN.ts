@@ -236,87 +236,92 @@
 <context>
     <name>main</name>
     <message>
-        <location filename="../main.qml" line="140"/>
+        <location filename="../main.qml" line="121"/>
+        <source>Language changed to %1.</source>
+        <translation>语言已切换为 %1。</translation>
+    </message>
+    <message>
+        <location filename="../main.qml" line="143"/>
         <source>Language:</source>
         <translation>语言：</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="197"/>
+        <location filename="../main.qml" line="200"/>
         <source>Launch on startup</source>
         <translation>开机自启</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="207"/>
+        <location filename="../main.qml" line="210"/>
         <source>Loopback</source>
         <translation>音频回环</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="246"/>
+        <location filename="../main.qml" line="249"/>
         <source>Audio input source selected:</source>
         <translation>已选择音频输入源：</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="246"/>
+        <location filename="../main.qml" line="249"/>
         <source>No Audio input source selected:</source>
         <translation>未选择音频输入源：</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="273"/>
+        <location filename="../main.qml" line="276"/>
         <source>Volume monitor</source>
         <translation>音量监测</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="302"/>
+        <location filename="../main.qml" line="305"/>
         <source>Right channel latency(ms):</source>
         <translation>右声道延迟（毫秒）：</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="328"/>
+        <location filename="../main.qml" line="331"/>
         <source>Left channel latency(ms):</source>
         <translation>左声道延迟（毫秒）：</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="354"/>
+        <location filename="../main.qml" line="357"/>
         <source>Start Splitting</source>
         <translation>开始分流</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="369"/>
+        <location filename="../main.qml" line="372"/>
         <source>Stop Splitting</source>
         <translation>停止分流</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="418"/>
+        <location filename="../main.qml" line="421"/>
         <source>Select left channel device:</source>
         <translation>选择左声道输出设备：</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="426"/>
+        <location filename="../main.qml" line="429"/>
         <source>Select right channel device:</source>
         <translation>选择右声道输出设备：</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="441"/>
+        <location filename="../main.qml" line="444"/>
         <source>Are you sure you want to quit?</source>
         <translation>确定要退出吗？</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="448"/>
+        <location filename="../main.qml" line="451"/>
         <source>Hide to tray instead of exiting</source>
         <translation>隐藏到系统托盘而不退出</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="466"/>
+        <location filename="../main.qml" line="469"/>
         <source>Show main window</source>
         <translation>显示主窗口</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="476"/>
+        <location filename="../main.qml" line="479"/>
         <source>Hide to tray</source>
         <translation>隐藏到系统托盘</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="502"/>
+        <location filename="../main.qml" line="505"/>
         <source>Quit %1</source>
         <translation>退出 %1</translation>
     </message>

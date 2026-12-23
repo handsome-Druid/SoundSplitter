@@ -117,7 +117,10 @@ ApplicationWindow {
                 length: i18n.count
             }, (_, i) => i18n.get(i, "fileBaseName").replace(/^qml_/, ""))]
 
-        onActivated: Qt.uiLanguage = currentText === "en_US" ? "" : currentText
+        onActivated: {
+            Qt.uiLanguage = currentText === "en_US" ? "" : currentText;
+            console.info(qsTr("Language changed to %1.").arg(currentText));
+        }
 
         anchors {
             margins: applicationWindow.pageMargin
