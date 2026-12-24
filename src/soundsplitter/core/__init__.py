@@ -7,4 +7,4 @@ if platform == "win32":
 elif platform == "linux":
     from .linux import *
 else:
-    raise NotImplementedError(f"Platform {platform} is not supported.")
+    raise NotImplementedError(f"Platform {platform!r} is not supported.")

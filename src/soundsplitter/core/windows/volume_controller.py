@@ -59,10 +59,8 @@ class VolumeController(QObject):
         if self._detect() and self._endpoint_volume is not None:
             try:
                 self._endpoint_volume.UnregisterControlChangeNotify(self._callback)
-            except COMError as e:
-                _logger.warning(
-                    self.tr("Failed to unregister volume callback: %s"), e
-                )
+            except COMError:
+                _logger.exception(msg=self.tr("Failed to unregister volume callback."))
             self._device = self._endpoint_volume = None
         if value == "":
             return
@@ -115,45 +113,42 @@ class VolumeController(QObject):
             self._endpoint_volume.SetMute(value, None)
 
     def _detect(self) -> bool:
-        if self._device is None:
+        device = self._device
+        if device is None:
             return False
         try:
             if (
-                AudioUtilities.GetDeviceEnumerator()
-                .GetDevice(self._device.id)
-                .GetState()
+                AudioUtilities.GetDeviceEnumerator().GetDevice(device.id).GetState()
                 == DEVICE_STATE.ACTIVE.value
             ):
                 return True
             else:
                 _logger.warning(
                     self.tr("Volume control device %r is no longer active."),
-                    self._device.FriendlyName,
+                    device.FriendlyName,
                 )
                 if self._endpoint_volume is not None and hasattr(self, "_callback"):
                     try:
                         self._endpoint_volume.UnregisterControlChangeNotify(
                             self._callback
                         )
-                    except COMError as e:
-                        _logger.warning(
-                            self.tr("Failed to unregister volume callback: %s"), e
+                    except COMError:
+                        _logger.exception(
+                            msg=self.tr("Failed to unregister volume callback.")
                         )
                 self._device = self._endpoint_volume = None
                 return False
-        except COMError as e:
-            _logger.warning(
-                self.tr("Lost volume control device %r due to COM error: %s"),
-                self._device.FriendlyName,
-                e,
+        except COMError:
+            _logger.exception(
+                self.tr("Lost volume control device %r due to COM error."),
+                device.FriendlyName,
             )
             if self._endpoint_volume is not None and hasattr(self, "_callback"):
                 try:
                     self._endpoint_volume.UnregisterControlChangeNotify(self._callback)
-                except COMError as unreg_error:
-                    _logger.warning(
-                        self.tr("Failed to unregister volume callback: %s"),
-                        unreg_error,
+                except COMError:
+                    _logger.exception(
+                        msg=self.tr("Failed to unregister volume callback.")
                     )
             self._device = self._endpoint_volume = None
             return False
@@ -169,8 +164,6 @@ class VolumeController(QObject):
         ):
             try:
                 self._endpoint_volume.UnregisterControlChangeNotify(self._callback)
-            except COMError as e:
-                _logger.warning(
-                    self.tr("Failed to unregister volume callback: %s"), e
-                )
+            except COMError:
+                _logger.exception(msg=self.tr("Failed to unregister volume callback."))
             self._device = self._endpoint_volume = None

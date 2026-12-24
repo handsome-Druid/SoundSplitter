@@ -190,22 +190,22 @@
         <translation>音量控制器已绑定到设备 %r（sink=%r）。</translation>
     </message>
     <message>
-        <location filename="../../core/windows/volume_controller.py" line="64"/>
-        <location filename="../../core/windows/volume_controller.py" line="140"/>
-        <location filename="../../core/windows/volume_controller.py" line="155"/>
-        <location filename="../../core/windows/volume_controller.py" line="174"/>
-        <source>Failed to unregister volume callback: %s</source>
-        <translation>注销音量回调失败：%s</translation>
+        <location filename="../../core/windows/volume_controller.py" line="63"/>
+        <location filename="../../core/windows/volume_controller.py" line="137"/>
+        <location filename="../../core/windows/volume_controller.py" line="151"/>
+        <location filename="../../core/windows/volume_controller.py" line="168"/>
+        <source>Failed to unregister volume callback.</source>
+        <translation>注销音量回调失败。</translation>
     </message>
     <message>
-        <location filename="../../core/windows/volume_controller.py" line="93"/>
+        <location filename="../../core/windows/volume_controller.py" line="91"/>
         <source>Volume controller bound to device %r.</source>
         <translation>音量控制器已绑定到设备 %r。</translation>
     </message>
     <message>
-        <location filename="../../core/windows/volume_controller.py" line="146"/>
-        <source>Lost volume control device %r due to COM error: %s</source>
-        <translation>由于 COM 错误，已失去音量控制设备 %r：%s</translation>
+        <location filename="../../core/windows/volume_controller.py" line="143"/>
+        <source>Lost volume control device %r due to COM error.</source>
+        <translation>由于 COM 错误，已失去音量控制设备 %r。</translation>
     </message>
 </context>
 <context>

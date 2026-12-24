@@ -208,18 +208,23 @@ class Splitter(QObject):
                             "explicit consent"
                         )
                     else:
-                        limit = hard if soft == RLIM_INFINITY else min(soft, hard)
+                        limit: int = hard if soft == RLIM_INFINITY else min(soft, hard)
                         try:
                             if limit != soft:
                                 setrlimit(RLIMIT_RTTIME, (limit, hard))
-                        except (OSError, ValueError) as exc:
-                            error = str(object=exc)
+                        except OSError, ValueError:
+                            _logger.exception(
+                                msg=(
+                                    "RTKit realtime scheduling failed; "
+                                    "the audio thread will run at normal priority."
+                                )
+                            )
                         else:
                             rtkit = QDBusInterface(
                                 service, path, interface=service, connection=bus
                             )
                             if not rtkit.isValid():
-                                error = rtkit.lastError().message()
+                                error: str = rtkit.lastError().message()
                             else:
                                 try:
                                     invoked: bool = QMetaObject.invokeMethod(
@@ -229,11 +234,16 @@ class Splitter(QObject):
                                         Q_ARG("qulonglong", get_native_id()),
                                         Q_ARG("uint", 5),
                                     )
-                                except RuntimeError as exc:
-                                    error = str(object=exc)
+                                except RuntimeError:
+                                    _logger.exception(
+                                        msg=(
+                                            "RTKit realtime scheduling failed; "
+                                            "the audio thread will run at normal priority."
+                                        )
+                                    )
                                 else:
                                     if rtkit.lastError().isValid():
-                                        error = rtkit.lastError().message()
+                                        error: str = rtkit.lastError().message()
                                     elif not invoked:
                                         error = "Could not invoke MakeThreadRealtime"
                 if error is not None:

@@ -29,7 +29,7 @@ def main() -> NoReturn:
     try:
         environ["QT_QUICK_CONTROLS_MATERIAL_VARIANT"] = "Dense"
         QQuickStyle.setStyle("Material")
-        engine = QQmlApplicationEngine(parent=app)
+        engine = QQmlApplicationEngine()
         if language := QSettings().value("language"):
             engine.setUiLanguage("" if language == "en_US" else str(object=language))
         engine.setInitialProperties(

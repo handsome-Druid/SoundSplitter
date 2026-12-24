@@ -276,7 +276,7 @@ ApplicationWindow {
         text: qsTr("Volume monitor")
 
         Component.onCompleted: settings.volume && (checked = true)
-        onToggled: !checked && (settings.volume = "")
+        onToggled: settings.volume = checked && Qt.platform.os === "linux" ? settings.source : ""
 
         anchors {
             right: volumeComboBox.left

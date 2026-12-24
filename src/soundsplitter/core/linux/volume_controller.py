@@ -1,9 +1,9 @@
 from logging import getLogger
 from math import ceil
 from select import POLLIN, POLLOUT, poll
-from typing import Protocol, cast, override
+from typing import Protocol, override
 
-from pulsectl import Pulse, PulseVolumeInfo
+from pulsectl import Pulse
 from PySide6.QtCore import QObject, QSocketNotifier, QTimer, Signal, Slot
 
 _logger = getLogger(name=__name__)
@@ -11,10 +11,13 @@ _logger = getLogger(name=__name__)
 
 class VolumeController(QObject):
     class _Sink(Protocol):
+        class _PulseVolumeInfo(Protocol):
+            values: list[float]
+
         index: int
         name: str
         description: str
-        volume: PulseVolumeInfo
+        volume: _PulseVolumeInfo
         mute: int
 
     notify = Signal(object)
@@ -43,10 +46,10 @@ class VolumeController(QObject):
             return
         self._device = value
         try:
-            self._pulse = Pulse("SoundSplitter volume")
-            self._pulse.set_poll_func(self._poll)
+            self._pulse = Pulse(client_name="SoundSplitter volume")
+            self._pulse.set_poll_func(func=self._poll)
             self._pulse.event_callback_set(
-                lambda event: QTimer.singleShot(0, self, self._refresh)
+                func=lambda event: QTimer.singleShot(0, self, self._refresh)
             )
             self._pulse.event_mask_set("sink")
             self._refresh()
@@ -64,9 +67,9 @@ class VolumeController(QObject):
         self._refresh()
         if self._pulse is None or self._sink is None:
             return
-        volumes: PulseVolumeInfo = self._sink.volume
-        channels = cast(list[float], volumes.values)
-        maximum = max(channels, default=0.0)
+        volumes = self._sink.volume
+        channels: list[float] = volumes.values
+        maximum: float = max(channels, default=0.0)
         volumes.values = [
             channel / maximum * value / 100 if maximum else value / 100
             for channel in channels
@@ -100,10 +103,12 @@ class VolumeController(QObject):
                 (POLLOUT, QSocketNotifier.Type.Write),
             ):
                 if fd.events & mask:
-                    notifier = QSocketNotifier(fd.fd, kind, self)
+                    notifier = QSocketNotifier(fd.fd, kind, parent=self)
                     notifier.activated.connect(self._on_change)
                     self._notifiers.append(notifier)
-        ready = dict(pending.poll(None if timeout < 0 else ceil(timeout * 1000)))
+        ready: dict[int, int] = dict(
+            pending.poll(None if timeout < 0 else ceil(timeout * 1000))
+        )
         for fd in fds:
             fd.revents = ready.get(fd.fd, 0)
         return len(ready)
@@ -155,16 +160,16 @@ class VolumeController(QObject):
                         endpoint.name,
                     )
                 self._sink = endpoint
-                self._volume_percent = max(endpoint.volume.values, default=0.0) * 100
+                self._volume_percent: float = (
+                    max(endpoint.volume.values, default=0.0) * 100
+                )
                 self._mute = bool(endpoint.mute)
             if previous != (
                 self._sink and self._sink.name,
                 self._volume_percent,
                 self._mute,
             ):
-                self.notify.emit(
-                    False if self._mute else self._volume_percent / 100.0
-                )
+                self.notify.emit(False if self._mute else self._volume_percent / 100.0)
         except BaseException:
             self.stop()
             raise
@@ -174,7 +179,7 @@ class VolumeController(QObject):
         self,
         /,
     ) -> None:
-        pulse = self._pulse
+        pulse: Pulse | None = self._pulse
         self._pulse = None
         self._device = ""
         self._sink = None

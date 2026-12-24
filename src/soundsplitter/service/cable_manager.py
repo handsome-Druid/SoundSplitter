@@ -98,8 +98,7 @@ class CableManager(QObject):
                     )
                 )
             if not any(
-                device.description() == self._NAME
-                for device in devices.audioOutputs()
+                device.description() == self._NAME for device in devices.audioOutputs()
             ):
                 raise RuntimeError(
                     self.tr("PipeWire audio output did not appear within 10 seconds")
@@ -107,6 +106,8 @@ class CableManager(QObject):
             settings = QSettings()
             settings.setValue("loopback", True)
             settings.setValue("source", self._NAME)
+            if not settings.contains("volume"):
+                settings.setValue("volume", self._NAME)
             _logger.info(
                 self.tr("Virtual cable %r created (pid=%d)."),
                 self._NAME,
@@ -133,8 +134,6 @@ class CableManager(QObject):
                 _logger.info(self.tr("Virtual cable %r stopped."), self._NAME)
             else:
                 _logger.warning(
-                    self.tr(
-                        "Timed out waiting for virtual cable %r process to exit."
-                    ),
+                    self.tr("Timed out waiting for virtual cable %r process to exit."),
                     self._NAME,
                 )

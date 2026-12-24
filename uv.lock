@@ -209,6 +209,8 @@ dev = [
     { name = "nuitka" },
     { name = "ordered-set" },
     { name = "pip" },
+    { name = "pulsectl" },
+    { name = "types-pyaudio" },
 ]
 
 [package.metadata]
@@ -228,4 +230,15 @@ dev = [
     { name = "nuitka", specifier = ">=4.4.4" },
     { name = "ordered-set", specifier = ">=4.1.0" },
     { name = "pip", specifier = ">=26.3.1" },
+    { name = "pulsectl", specifier = ">=24.12.0" },
+    { name = "types-pyaudio", specifier = ">=0.2.16.20261216" },
+]
+
+[[package]]
+name = "types-pyaudio"
+version = "0.2.16.20261216"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/cd/d2/23274d3c742e7ef073a3f8577c80f65d8d3b170246358ad27a3557502ab0/types_pyaudio-0.2.16.20261216.tar.gz", hash = "sha256:ee05299893c7761c563afc6d07fb4c180b272a990c8a51a277a7de1ec777ea17", size = 10100, upload-time = "2026-12-16T12:57:19.39Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/8c/78/3bb4a399ff70cd9b7ec53ba090cad9635aea1d1386f804511415937b7a2f/types_pyaudio-0.2.16.20261216-py3-none-any.whl", hash = "sha256:4eb5c0150accb16656e995aafa0f152d0373289031ae881503f8106bd7369873", size = 8861, upload-time = "2026-12-16T12:57:18.539Z" },
 ]
