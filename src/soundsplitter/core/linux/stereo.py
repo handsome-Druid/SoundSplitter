@@ -66,7 +66,7 @@ class Stereo(QObject):
         @override
         def __init__(self) -> None:
             super().__init__()
-            self.open_q_audio_device = wraps(self.open)(Stereo._pyaudio_open(self.open))
+            self.open_q_audio_device = Stereo._pyaudio_open(self.open)
 
     @staticmethod
     def _handler(
@@ -496,6 +496,7 @@ class Stereo(QObject):
     def _pyaudio_open[**P, R](
         pyaudio_open: Callable[P, R], /
     ) -> Callable[Concatenate[QAudioDevice, P], R]:
+        @wraps(wrapped=pyaudio_open)
         def wrapped(device: QAudioDevice, *args: P.args, **kwargs: P.kwargs) -> R:
             previous: str | None = environ.get(key="PIPEWIRE_NODE")
             environ["PIPEWIRE_NODE"] = bytes(device.id().data()).decode()
