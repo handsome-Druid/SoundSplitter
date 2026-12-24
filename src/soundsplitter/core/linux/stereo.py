@@ -1,4 +1,5 @@
 from collections.abc import Callable, Mapping
+from functools import wraps
 from logging import Logger, getLogger
 from os import environ
 from types import MappingProxyType
@@ -65,7 +66,7 @@ class Stereo(QObject):
         @override
         def __init__(self) -> None:
             super().__init__()
-            self.open_q_audio_device = Stereo._pyaudio_open(self.open)
+            self.open_q_audio_device = wraps(self.open)(Stereo._pyaudio_open(self.open))
 
     @staticmethod
     def _handler(
@@ -396,7 +397,7 @@ class Stereo(QObject):
             if self._source_device.mode() == self._source_device.Mode.Output:
                 sink_device: QAudioDevice | None = self._source_device
             else:
-                sink_device = next(
+                sink_device: QAudioDevice | None = next(
                     (
                         device
                         for device in QMediaDevices.audioOutputs()
